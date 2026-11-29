@@ -32,7 +32,19 @@ The script downloads the archive for your OS and CPU from the latest [release](h
 
 ## Uninstall and verify
 
-To uninstall, delete the `vmono` binary (and, on Windows, its folder from your `PATH`; the PowerShell commands are under [From source](#from-source) below). To check what you have, run `vmono --version`.
+To uninstall, delete the `vmono` binary. To check what you have, run `vmono --version`.
+
+On Windows, also remove its folder from your user `PATH`. After using the install script, this PowerShell does both:
+
+```powershell
+$dir = Join-Path $env:LOCALAPPDATA 'Programs\vmono\bin'
+Remove-Item (Join-Path $dir 'vmono.exe') -ErrorAction SilentlyContinue
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$newPath = (($userPath -split ';') | Where-Object { $_ -and $_ -ne $dir }) -join ';'
+[Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+```
+
+If you installed somewhere else with `VMONO_INSTALL_DIR`, set `$dir` to that folder first.
 
 Releases from `v0.1.0` are immutable, and GitHub signs an attestation of their files. To check an archive you downloaded yourself, use the [GitHub CLI](https://cli.github.com):
 
@@ -46,10 +58,28 @@ A tarball downloaded in a browser on macOS is quarantined by Gatekeeper; clear i
 
 ## From source
 
-Requires [Go](https://go.dev/dl/) 1.25 or newer and git 2.30 or newer, plus [`just`](https://github.com/casey/just) (`brew install just`) for the macOS / Linux route. Every route installs the same binary; pick the one for your platform.
+Building and developing vmono goes through [`just`](https://github.com/casey/just), with the same commands on macOS, Linux and Windows. You need [Go](https://go.dev/dl/) 1.25 or newer, git 2.30 or newer and `just` 1.56 or newer.
 
-<CodeTabs tabs={[{ id: "unix", label: "macOS / Linux" }, { id: "windows", label: "Windows (PowerShell)" }, { id: "go", label: "Any OS (go install)" }]}>
+<CodeTabs tabs={[{ id: "unix", label: "macOS / Linux" }, { id: "windows", label: "Windows (PowerShell)" }]}>
 <Fragment slot="unix">
+
+```sh
+brew install just
+```
+
+</Fragment>
+<Fragment slot="windows">
+
+```powershell
+winget install --id Casey.Just --exact
+```
+
+</Fragment>
+</CodeTabs>
+
+For other systems, see [how to install `just`](https://github.com/casey/just#installation); some Linux distributions package an older version. On Windows the recipes run in Windows PowerShell, which comes with Windows, so no Unix shell is needed.
+
+Then clone and install:
 
 ```sh
 git clone https://github.com/doneill612/vmono
@@ -57,84 +87,32 @@ cd vmono
 just install
 ```
 
-</Fragment>
-<Fragment slot="windows">
+- **macOS and Linux** (and WSL): installs to `~/.local/bin/vmono`.
+- **Windows**: installs to `%LOCALAPPDATA%\Programs\vmono\bin`, the same place as the install script, so either one can replace the other, and adds that folder to your user `PATH`. Open a new terminal afterwards so the change takes effect.
 
-```powershell
-git clone https://github.com/doneill612/vmono
-cd vmono
+Set `PREFIX` or `BINDIR` in the environment to change the location (`BINDIR=/usr/local/bin just install`, or `$env:BINDIR = 'C:\tools'; just install` in PowerShell).
 
-# Build, stamped with the git version
-$version = git describe --tags --always --dirty 2>$null; if (-not $version) { $version = 'dev' }
-go build -trimpath -ldflags "-X github.com/doneill612/vmono/internal/buildinfo.version=$version" -o bin\vmono.exe .\cmd\vmono
+### Without cloning
 
-# Install to the same folder as the install script, and add it to your user PATH
-$dir = Join-Path $env:LOCALAPPDATA 'Programs\vmono\bin'
-New-Item -ItemType Directory -Force $dir | Out-Null
-Copy-Item bin\vmono.exe $dir -Force
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if (($userPath -split ';') -notcontains $dir) {
-    $newPath = (@($userPath, $dir) | Where-Object { $_ }) -join ';'
-    [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
-}
-```
-
-</Fragment>
-<Fragment slot="go">
+`go install` needs only Go and git:
 
 ```sh
 go install github.com/doneill612/vmono/cmd/vmono@latest
 ```
 
-</Fragment>
-</CodeTabs>
+Go puts the binary in `$(go env GOPATH)/bin` (`%USERPROFILE%\go\bin` on Windows), which must be on your `PATH`. The version is read from the module, so `vmono --version` reports the tag.
 
-- **macOS and Linux** (and WSL): `just install` builds the binary and copies it to `~/.local/bin/vmono`. Set `PREFIX` or `BINDIR` in the environment to change the location (`BINDIR=/usr/local/bin just install`).
-- **Windows**: the justfile recipes run in a Unix shell, so the PowerShell tab does the same steps by hand. It installs to `%LOCALAPPDATA%\Programs\vmono\bin`, the same place as the install script, so either one can replace the other. Open a new terminal afterwards so the `PATH` change takes effect.
-- **go install**: needs no clone. Go puts the binary in `$(go env GOPATH)/bin` (`%USERPROFILE%\go\bin` on Windows), which must be on your `PATH`. The version is read from the module, so `vmono --version` reports the tag.
+### Development tasks
 
-### Other tasks
-
-The rest of the justfile recipes, and the same tasks on Windows, run from the repo root. Run `just` with no arguments to list the recipes.
-
-<CodeTabs tabs={[{ id: "unix", label: "macOS / Linux" }, { id: "windows", label: "Windows (PowerShell)" }]}>
-<Fragment slot="unix">
+Run these from the repo root. `just` with no arguments lists the recipes.
 
 ```sh
-just build      # build to bin/vmono
-just test       # go vet, then go test
-just uninstall  # remove the installed binary
-just clean      # remove bin/ and dist/
-just snapshot   # dry-run the release build (needs GoReleaser)
+just build          # build to bin/vmono (bin\vmono.exe on Windows)
+just test           # go vet, then go test; arguments go to go test
+just vet            # go vet only
+just uninstall      # remove the installed binary
+just clean          # remove bin/ and dist/
+just snapshot       # dry-run the release build (needs GoReleaser)
 ```
 
-</Fragment>
-<Fragment slot="windows">
-
-```powershell
-# Build to bin\vmono.exe (just build)
-$version = git describe --tags --always --dirty 2>$null; if (-not $version) { $version = 'dev' }
-go build -trimpath -ldflags "-X github.com/doneill612/vmono/internal/buildinfo.version=$version" -o bin\vmono.exe .\cmd\vmono
-
-# Test (just test)
-go vet ./...
-go test ./...
-
-# Uninstall (just uninstall): remove the binary and its folder from your user PATH
-$dir = Join-Path $env:LOCALAPPDATA 'Programs\vmono\bin'
-Remove-Item (Join-Path $dir 'vmono.exe') -ErrorAction SilentlyContinue
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-$newPath = (($userPath -split ';') | Where-Object { $_ -and $_ -ne $dir }) -join ';'
-[Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
-
-# Clean (just clean)
-Remove-Item -Recurse -Force bin, dist -ErrorAction SilentlyContinue
-
-# Dry-run the release build (just snapshot); needs GoReleaser
-goreleaser release --snapshot --clean
-```
-
-</Fragment>
-</CodeTabs>
-
-If you installed somewhere else with `VMONO_INSTALL_DIR`, set `$dir` to that folder before the uninstall step. [GoReleaser](https://goreleaser.com) is only needed for the dry run.
+`just uninstall` takes the same `PREFIX` or `BINDIR` as the install. On Windows it also removes the folder from your user `PATH` if nothing else is left in it. [GoReleaser](https://goreleaser.com) is only needed for the dry run.
