@@ -17,6 +17,7 @@ return_to_tui   = false     # always true on Windows
 launcher        = "direct"  # or "auto" / "tmux" / "herdr": where a session's harness starts (see Launcher)
 tmux_switch     = true      # tmux launcher: switch to the session's tmux session; false only notifies
 herdr_focus     = true      # herdr launcher: focus the session's herdr workspace; false only notifies
+check_for_updates = true    # the TUI says when a newer vmono is released; `vmono update` works either way
 
 [hooks]
 post_create = "code ."      # also pre_remove and post_push; see Setup and hooks
@@ -55,4 +56,4 @@ Any CLI that takes its working directory as its project can be a harness. The `a
 
 ## Precedence
 
-Flags, then `VMONO_*` environment variables, then the file, then defaults. Settings have a matching variable, such as `VMONO_LAUNCHER`, `VMONO_TMUX_SWITCH` and `VMONO_HERDR_FOCUS` for the ones above, and `VMONO_NO_HOOKS=1` for `--no-hooks`. `VMONO_CONFIG_DIR` and `VMONO_STATE_DIR` relocate the config and the index cache.
+Flags, then `VMONO_*` environment variables, then the file, then defaults. Settings have a matching variable, such as `VMONO_LAUNCHER`, `VMONO_TMUX_SWITCH` and `VMONO_HERDR_FOCUS` for the ones above, and `VMONO_NO_HOOKS=1` for `--no-hooks`. `VMONO_CONFIG_DIR` and `VMONO_STATE_DIR` relocate the config and the caches (the index and the last [update check](/docs/tui#update-notice)). `VMONO_CHECK_FOR_UPDATES=false` turns that check off, and `VMONO_DOWNLOAD_BASE` points it and [`vmono update`](/docs/install#updating) at a mirror.
