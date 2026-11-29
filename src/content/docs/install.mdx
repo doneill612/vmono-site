@@ -46,7 +46,7 @@ A tarball downloaded in a browser on macOS is quarantined by Gatekeeper; clear i
 
 ## From source
 
-Requires [Go](https://go.dev/dl/) 1.25 or newer and git 2.30 or newer. Every route installs the same binary; pick the one for your platform.
+Requires [Go](https://go.dev/dl/) 1.25 or newer and git 2.30 or newer, plus [`just`](https://github.com/casey/just) (`brew install just`) for the macOS / Linux route. Every route installs the same binary; pick the one for your platform.
 
 <CodeTabs tabs={[{ id: "unix", label: "macOS / Linux" }, { id: "windows", label: "Windows (PowerShell)" }, { id: "go", label: "Any OS (go install)" }]}>
 <Fragment slot="unix">
@@ -54,7 +54,7 @@ Requires [Go](https://go.dev/dl/) 1.25 or newer and git 2.30 or newer. Every rou
 ```sh
 git clone https://github.com/doneill612/vmono
 cd vmono
-make install
+just install
 ```
 
 </Fragment>
@@ -89,48 +89,48 @@ go install github.com/doneill612/vmono/cmd/vmono@latest
 </Fragment>
 </CodeTabs>
 
-- **macOS and Linux** (and WSL): `make install` builds the binary and copies it to `~/.local/bin/vmono`. Override the location with `PREFIX=` or `BINDIR=`.
-- **Windows**: `make` is not normally installed, so the PowerShell tab does the same steps by hand. It installs to `%LOCALAPPDATA%\Programs\vmono\bin`, the same place as the install script, so either one can replace the other. Open a new terminal afterwards so the `PATH` change takes effect.
+- **macOS and Linux** (and WSL): `just install` builds the binary and copies it to `~/.local/bin/vmono`. Set `PREFIX` or `BINDIR` in the environment to change the location (`BINDIR=/usr/local/bin just install`).
+- **Windows**: the justfile recipes run in a Unix shell, so the PowerShell tab does the same steps by hand. It installs to `%LOCALAPPDATA%\Programs\vmono\bin`, the same place as the install script, so either one can replace the other. Open a new terminal afterwards so the `PATH` change takes effect.
 - **go install**: needs no clone. Go puts the binary in `$(go env GOPATH)/bin` (`%USERPROFILE%\go\bin` on Windows), which must be on your `PATH`. The version is read from the module, so `vmono --version` reports the tag.
 
 ### Other tasks
 
-The rest of the Makefile, and the same tasks on Windows, run from the repo root:
+The rest of the justfile recipes, and the same tasks on Windows, run from the repo root. Run `just` with no arguments to list the recipes.
 
 <CodeTabs tabs={[{ id: "unix", label: "macOS / Linux" }, { id: "windows", label: "Windows (PowerShell)" }]}>
 <Fragment slot="unix">
 
 ```sh
-make build      # build to bin/vmono
-make test       # go vet, then go test
-make uninstall  # remove the installed binary
-make clean      # remove bin/ and dist/
-make snapshot   # dry-run the release build (needs GoReleaser)
+just build      # build to bin/vmono
+just test       # go vet, then go test
+just uninstall  # remove the installed binary
+just clean      # remove bin/ and dist/
+just snapshot   # dry-run the release build (needs GoReleaser)
 ```
 
 </Fragment>
 <Fragment slot="windows">
 
 ```powershell
-# Build to bin\vmono.exe (make build)
+# Build to bin\vmono.exe (just build)
 $version = git describe --tags --always --dirty 2>$null; if (-not $version) { $version = 'dev' }
 go build -trimpath -ldflags "-X github.com/doneill612/vmono/internal/buildinfo.version=$version" -o bin\vmono.exe .\cmd\vmono
 
-# Test (make test)
+# Test (just test)
 go vet ./...
 go test ./...
 
-# Uninstall (make uninstall): remove the binary and its folder from your user PATH
+# Uninstall (just uninstall): remove the binary and its folder from your user PATH
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\vmono\bin'
 Remove-Item (Join-Path $dir 'vmono.exe') -ErrorAction SilentlyContinue
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $newPath = (($userPath -split ';') | Where-Object { $_ -and $_ -ne $dir }) -join ';'
 [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
 
-# Clean (make clean)
+# Clean (just clean)
 Remove-Item -Recurse -Force bin, dist -ErrorAction SilentlyContinue
 
-# Dry-run the release build (make snapshot); needs GoReleaser
+# Dry-run the release build (just snapshot); needs GoReleaser
 goreleaser release --snapshot --clean
 ```
 
