@@ -1,11 +1,11 @@
 ---
 /**
- * Layout for every documentation page: header, sidebar, the article, the
- * "On this page" rail and a previous/next pager.
+ * Layout for every page of a section: header, the section's sidebar, the
+ * article, the "On this page" rail and a previous/next pager.
  *
  * Page content arrives as the default slot (already rendered MDX) and is
  * styled by the global `.prose` rules. The article carries
- * `data-pagefind-body` so only docs content is indexed for search. A small
+ * `data-pagefind-body` so only section pages are indexed for search. A small
  * script adds a copy-link `#` button to each h2/h3, shown on hover.
  */
 import type { MarkdownHeading } from "astro";
@@ -14,18 +14,19 @@ import Header from "../components/Header.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Toc from "../components/Toc.astro";
 import Footer from "../components/Footer.astro";
-import { findItem, getNav, neighbors } from "../lib/nav";
+import { findItem, getNav, neighbors, sectionLabel, type Section } from "../lib/nav";
 
 interface Props {
-  /** Docs entry id, e.g. `install`; `index` for the docs home. */
+  section: Section;
+  /** Entry id, e.g. `install`; `index` for the section's home. */
   id: string;
   title: string;
   description: string;
   headings: MarkdownHeading[];
 }
 
-const { id, title, description, headings } = Astro.props;
-const nav = await getNav();
+const { section, id, title, description, headings } = Astro.props;
+const nav = await getNav(section);
 const { prev, next } = neighbors(nav, id);
 const here = findItem(nav, id);
 ---
@@ -33,7 +34,7 @@ const here = findItem(nav, id);
 <Base title={title} description={description}>
   <Header docs />
   <div class="shell" data-hue={here?.hue}>
-    <Sidebar nav={nav} current={id} />
+    <Sidebar nav={nav} label={sectionLabel(section)} current={id} />
     <main id="content" class="main">
       <article class="prose" data-pagefind-body>
         {

@@ -1,4 +1,4 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 
 /** Repository the docs describe; used for the header and footer links. */
 export const REPO_URL = "https://github.com/doneill612/vmono";
@@ -7,24 +7,42 @@ export const REPO_URL = "https://github.com/doneill612/vmono";
 export type Hue = "cyan" | "green" | "violet" | "amber" | "rose";
 
 /**
- * Sidebar structure. Each group lists docs entry ids in display order and a
- * hue that tints its sidebar marker, the page kicker and the TOC; the labels
- * come from each page's frontmatter `title`. Adding a page means adding the
- * MDX file and one line here.
+ * A top-level part of the site with pages and a sidebar of its own. Its name is
+ * both its content collection and the first segment of its URLs.
  */
-const GROUPS: { title: string; hue: Hue; ids: string[] }[] = [
-  { title: "Getting started", hue: "cyan", ids: ["index", "install", "quick-start"] },
-  { title: "Using vmono", hue: "green", ids: ["concepts", "tui", "package-init", "setup-and-hooks", "starting-a-session", "updating-a-session", "pushing-a-session", "after-merging"] },
-  { title: "Integrations", hue: "violet", ids: ["claude-code-plugin", "opencode-plugin", "agent-skills", "tmux", "herdr"] },
-  { title: "Reference", hue: "amber", ids: ["commands", "configuration", "authentication", "safety"] },
-];
+export type Section = "docs";
+
+type Group = { title: string; hue: Hue; ids: string[] };
+
+/**
+ * Each section's sidebar: what it is called, and its groups, which list entry
+ * ids in display order with a hue that tints the sidebar marker, the page
+ * kicker and the TOC. The labels come from each page's frontmatter `title`.
+ * Adding a page means adding the MDX file and one line here.
+ */
+const SECTIONS: Record<Section, { label: string; groups: Group[] }> = {
+  docs: {
+    label: "Documentation",
+    groups: [
+      { title: "Getting started", hue: "cyan", ids: ["index", "install", "quick-start"] },
+      { title: "Using vmono", hue: "green", ids: ["concepts", "tui", "package-init", "setup-and-hooks", "starting-a-session", "updating-a-session", "pushing-a-session", "after-merging"] },
+      { title: "Integrations", hue: "violet", ids: ["claude-code-plugin", "opencode-plugin", "agent-skills", "tmux", "herdr"] },
+      { title: "Reference", hue: "amber", ids: ["commands", "configuration", "authentication", "safety"] },
+    ],
+  },
+};
 
 export type NavItem = { id: string; title: string; href: string; group: string; hue: Hue };
 export type NavGroup = { title: string; hue: Hue; items: NavItem[] };
 
-/** URL path of a docs entry: `index` is `/docs`, everything else `/docs/<id>`. */
-export function docHref(id: string): string {
-  return id === "index" ? "/docs" : `/docs/${id}`;
+/** URL path of a page: `index` is `/<section>`, everything else `/<section>/<id>`. */
+export function pageHref(section: Section, id: string): string {
+  return id === "index" ? `/${section}` : `/${section}/${id}`;
+}
+
+/** What a section is called, for labelling its navigation. */
+export function sectionLabel(section: Section): string {
+  return SECTIONS[section].label;
 }
 
 /** Prefix a site-absolute path with the configured base, if any. */
@@ -33,26 +51,27 @@ export function url(path: string): string {
 }
 
 /**
- * Build the sidebar groups from the docs collection. Throws if a listed id has
- * no file, or a file is missing from `GROUPS`, so a page can never silently
- * drop out of the navigation.
+ * Build a section's sidebar groups from its collection. Throws if a listed id
+ * has no file, or a file is not listed, so a page can never silently drop out
+ * of the navigation.
  */
-export async function getNav(): Promise<NavGroup[]> {
-  const entries = await getCollection("docs");
-  const byId = new Map<string, CollectionEntry<"docs">>(entries.map((e) => [e.id, e]));
+export async function getNav(section: Section): Promise<NavGroup[]> {
+  const { groups } = SECTIONS[section];
+  const entries = await getCollection(section);
+  const byId = new Map(entries.map((e) => [e.id, e]));
 
-  const listed = new Set(GROUPS.flatMap((g) => g.ids));
+  const listed = new Set(groups.flatMap((g) => g.ids));
   for (const id of byId.keys()) {
-    if (!listed.has(id)) throw new Error(`docs/${id}.mdx is not listed in src/lib/nav.ts`);
+    if (!listed.has(id)) throw new Error(`${section}/${id}.mdx is not listed in src/lib/nav.ts`);
   }
 
-  return GROUPS.map((g) => ({
+  return groups.map((g) => ({
     title: g.title,
     hue: g.hue,
     items: g.ids.map((id) => {
       const entry = byId.get(id);
-      if (!entry) throw new Error(`nav.ts lists "${id}" but src/content/docs/${id}.mdx does not exist`);
-      return { id, title: entry.data.title, href: url(docHref(id)), group: g.title, hue: g.hue };
+      if (!entry) throw new Error(`nav.ts lists "${id}" but src/content/${section}/${id}.mdx does not exist`);
+      return { id, title: entry.data.title, href: url(pageHref(section, id)), group: g.title, hue: g.hue };
     }),
   }));
 }
