@@ -32,7 +32,7 @@ const SECTIONS: Record<Section, { label: string; groups: Group[] }> = {
   },
   bench: {
     label: "Benchmarks",
-    groups: [{ title: "Benchmarks", hue: "violet", ids: ["index"] }],
+    groups: [{ title: "Benchmarks", hue: "violet", ids: ["index", "methodology"] }],
   },
 };
 
