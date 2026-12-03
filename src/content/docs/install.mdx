@@ -132,6 +132,7 @@ Run these from the repo root. `just` with no arguments lists the recipes.
 just build          # build to bin/vmono (bin\vmono.exe on Windows)
 just test           # go vet, then go test; arguments go to go test
 just vet            # go vet only
+just plugin-check   # type-check and test the OpenCode plugin (needs Node 24 or newer)
 just uninstall      # remove the installed binary
 just clean          # remove bin/ and dist/
 just snapshot       # dry-run the release build (needs GoReleaser)
