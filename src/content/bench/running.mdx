@@ -1,0 +1,49 @@
+---
+title: Running it
+description: Check the tasks without a model, then run the benchmark yourself.
+---
+
+The benchmark lives in the [vmono repository](https://github.com/doneill612/vmono), under `bench/`. It runs on macOS and Linux and needs Docker, [uv](https://docs.astral.sh/uv/), Go and [`just`](https://github.com/casey/just). All commands run from the repository root.
+
+## Check the tasks
+
+```sh
+just bench-validate
+```
+
+This builds vmono from your checkout, generates every task for every arm, and runs them with Harbor's two stand-in agents: one replays each task's reference solution and must pass, the other does nothing and must fail. No model is called, so it costs nothing. The first run builds the container images.
+
+## Run it against a model
+
+<Callout type="warning">
+
+These runs call a model and cost money or subscription usage.
+
+</Callout>
+
+```sh
+export ANTHROPIC_API_KEY=...   # or CLAUDE_CODE_OAUTH_TOKEN
+just bench-run smoke           # one task once in every arm: 3 trials
+```
+
+Read the smoke run's cost before starting the pilot:
+
+```sh
+just bench-run pilot           # 5 samples of every task in every arm: 120 trials
+```
+
+Arguments after the job's name are passed to `harbor run`, for example `-n 6` to run more trials at once.
+
+## Read the results
+
+Harbor prints the job's directory, under `bench/build/jobs/`:
+
+```sh
+just bench-report bench/build/jobs/<job>
+```
+
+The report gives pass rates, each discipline key, cost and effort per arm, the comparison between arms with its interval, and warnings, for instance about trials that ended without a verdict or tasks with too few samples. `--csv FILE` writes one row per trial, and `--json FILE` the report itself.
+
+## Add your own tasks
+
+A fixture is a set of repos, as plain files or as git repos pinned to a commit, with the text that describes them. A task is an instruction, a check and a reference solution against a fixture. `bench/README.md` in the vmono repository gives the layout of both.
