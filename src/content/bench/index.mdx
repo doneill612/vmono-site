@@ -3,4 +3,33 @@ title: Benchmarks
 description: Whether a coding agent does better work in a vmono session than in a workspace put together by hand.
 ---
 
-vmono-bench runs the same coding tasks in differently prepared workspaces and compares what the agent does in each. It is built on [Harbor](https://github.com/harbor-framework/harbor).
+vmono's claim is that a coding agent works better across several repos in a [session](/docs/concepts) than in a workspace you assemble yourself. vmono-bench is how that claim is tested. It runs the same tasks in differently prepared workspaces and compares what the agent does in each. It is built on [Harbor](https://github.com/harbor-framework/harbor), which runs an agent in a container and scores the result.
+
+<Callout>
+
+No scored run has been published yet. This section describes what will be measured and how, which was written down before any run.
+
+</Callout>
+
+## The comparison
+
+Every task is attempted in three workspaces. The repos, the instruction, the model, the agent version and the time limits are the same in all of them.
+
+| Arm | What the agent opens |
+| --- | --- |
+| `bare` | The repos cloned side by side, with no context file |
+| `handwritten` | The same, plus an `AGENTS.md` and `CLAUDE.md` written by hand with the facts a vmono package would hold |
+| `vmono` | A session built by vmono: worktrees, read-only references under `_ref/`, generated files and the [Claude Code plugin](/docs/claude-code-plugin) |
+
+The comparison that matters is `vmono` against `handwritten`: what vmono is worth to someone who already writes a good context file. `bare` shows how much of any gain comes from having context at all.
+
+## What it asks
+
+| Question | Measured by |
+| --- | --- |
+| Do tasks that span repos succeed more often? | Whether the task's checks pass |
+| Does the agent keep to the rules of working across repos? | What git shows afterwards: the right repos on a branch, read-only ones untouched, nothing pushed |
+| Does it find its way sooner? | Steps, tokens and cost before its first edit |
+| Does what one session learns reach the next? | A follow-up task in a new session. Not built yet |
+
+The harness, its tasks and its analysis rules live in the vmono repository, under `bench/`.
