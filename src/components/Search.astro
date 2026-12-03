@@ -13,12 +13,12 @@ import { url } from "../lib/nav";
 const bundle = url("/pagefind/");
 ---
 
-<button type="button" class="search-btn" data-search-open aria-label="Search docs">
+<button type="button" class="search-btn" data-search-open aria-label="Search the site">
   <span class="text">Search</span>
   <kbd>/</kbd>
 </button>
 
-<dialog class="search-dialog" data-search-dialog data-bundle={bundle} aria-label="Search docs">
+<dialog class="search-dialog" data-search-dialog data-bundle={bundle} aria-label="Search the site">
   <div class="search-box">
     <div data-search-mount></div>
     <p class="search-note" data-search-note hidden></p>
@@ -122,7 +122,7 @@ const bundle = url("/pagefind/");
           showImages: false,
           showSubResults: true,
           autofocus: true,
-          translations: { placeholder: "Search the docs" },
+          translations: { placeholder: "Search the site" },
         });
         resolve();
       };
