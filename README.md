@@ -1,6 +1,6 @@
 # vmono-site
 
-The landing page and documentation for [vmono](https://github.com/doneill612/vmono), built with [Astro](https://astro.build). The look is monospace throughout (JuliaMono, self-hosted subsets in `src/assets/fonts`), near-black surfaces, a cyan accent, a left sidebar and a right-hand "On this page" rail.
+The landing page, documentation and benchmark pages for [vmono](https://github.com/doneill612/vmono), built with [Astro](https://astro.build). The look is monospace throughout (JuliaMono, self-hosted subsets in `src/assets/fonts`), near-black surfaces, a cyan accent, a left sidebar and a right-hand "On this page" rail.
 
 Requires Node 22.23.4 or newer (`.nvmrc` pins 26.13.1).
 
@@ -16,16 +16,18 @@ npm run check     # type-check Astro and TypeScript
 
 | Path | What |
 | --- | --- |
-| `src/content/docs/*.mdx` | One file per docs page. Frontmatter is `title` and `description` |
-| `src/lib/nav.ts` | Sidebar groups and page order. A page must be listed here or the build fails |
-| `src/layouts/` | `Base` (head, fonts, theme bootstrap) and `Docs` (sidebar, article, TOC, pager) |
+| `src/content/docs/*.mdx` | One file per docs page, served under `/docs`. Frontmatter is `title` and `description` |
+| `src/content/bench/*.mdx` | The same for the benchmark pages, under `/bench` |
+| `src/lib/nav.ts` | Each section's sidebar groups and page order. A page must be listed here or the build fails |
+| `src/lib/mdx.ts` | The components MDX pages can use without imports |
+| `src/layouts/` | `Base` (head, fonts, theme bootstrap) and `Docs` (a section page: sidebar, article, TOC, pager) |
 | `src/components/` | Header, Sidebar, Toc, Search, ThemeToggle, CodeTabs, Callout, Term, Logo, Footer |
 | `src/styles/tokens.css` | Colors, type and spacing for light and dark, including the concept palette |
 | `public/favicon.svg` | The vmono icon on a dark tile; `src/components/Logo.astro` is the same mark with no background |
 
 ## Writing docs
 
-Add `src/content/docs/<name>.mdx` with `title` and `description`, then list `<name>` in a group in `src/lib/nav.ts`. `CodeTabs`, `Callout` and `Term` are available in MDX without imports; see `install.mdx` for tabs and `concepts.mdx` for `Term`.
+Add `src/content/docs/<name>.mdx` (or `src/content/bench/<name>.mdx`) with `title` and `description`, then list `<name>` in a group of that section in `src/lib/nav.ts`. `CodeTabs`, `Callout` and `Term` are available in MDX without imports; see `install.mdx` for tabs and `concepts.mdx` for `Term`.
 
 ## Color
 

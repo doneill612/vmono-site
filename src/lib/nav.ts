@@ -10,7 +10,7 @@ export type Hue = "cyan" | "green" | "violet" | "amber" | "rose";
  * A top-level part of the site with pages and a sidebar of its own. Its name is
  * both its content collection and the first segment of its URLs.
  */
-export type Section = "docs";
+export type Section = "docs" | "bench";
 
 type Group = { title: string; hue: Hue; ids: string[] };
 
@@ -29,6 +29,10 @@ const SECTIONS: Record<Section, { label: string; groups: Group[] }> = {
       { title: "Integrations", hue: "violet", ids: ["claude-code-plugin", "opencode-plugin", "agent-skills", "tmux", "herdr"] },
       { title: "Reference", hue: "amber", ids: ["commands", "configuration", "authentication", "safety"] },
     ],
+  },
+  bench: {
+    label: "Benchmarks",
+    groups: [{ title: "Benchmarks", hue: "violet", ids: ["index"] }],
   },
 };
 
