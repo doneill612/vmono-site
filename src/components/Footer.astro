@@ -1,5 +1,5 @@
 ---
-/** Minimal site footer shared by the landing page and the docs layout. */
+/** Minimal site footer shared by the landing page and the section layout. */
 import { REPO_URL, url } from "../lib/nav";
 ---
 
@@ -8,6 +8,7 @@ import { REPO_URL, url } from "../lib/nav";
     <p>vmono · MIT licensed</p>
     <nav aria-label="Footer">
       <a href={url("/docs")}>Docs</a>
+      <a href={url("/bench")}>Benchmarks</a>
       <a href={REPO_URL} rel="noopener">GitHub</a>
       <a href={`${REPO_URL}/releases`} rel="noopener">Releases</a>
     </nav>

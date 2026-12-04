@@ -1,6 +1,6 @@
 ---
 /**
- * Left navigation for docs pages: titled groups of links, each group tinted
+ * Left navigation for a section's pages: titled groups of links, each group tinted
  * with its own hue (a dot by the title). The current page is marked with a
  * filled row and a short bar in that hue on its left edge.
  *
@@ -13,15 +13,17 @@ import type { NavGroup } from "../lib/nav";
 
 interface Props {
   nav: NavGroup[];
+  /** Name of the section, announced as the navigation's label. */
+  label: string;
   /** Id of the page being rendered, used to mark the current link. */
   current: string;
 }
 
-const { nav, current } = Astro.props;
+const { nav, label, current } = Astro.props;
 ---
 
 <div class="backdrop" data-sidebar-close></div>
-<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<aside class="sidebar" id="sidebar" aria-label={label}>
   <nav>
     {
       nav.map((group) => (

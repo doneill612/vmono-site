@@ -1,7 +1,7 @@
 ---
 /**
- * Sticky top bar: the mark and wordmark, the Docs link, then search, the
- * theme toggle and, last, the GitHub icon link (opens in a new tab). On docs pages (`docs` set) it also shows a menu button, visible
+ * Sticky top bar: the mark and wordmark, a link to each section, then search, the
+ * theme toggle and, last, the GitHub icon link (opens in a new tab). On section pages (`docs` set) it also shows a menu button, visible
  * below 1024px, that opens the sidebar drawer; Sidebar.astro owns that
  * behavior and finds the button by `data-sidebar-toggle`.
  */
@@ -32,6 +32,7 @@ const { docs = false } = Astro.props;
     </a>
     <nav class="links" aria-label="Primary">
       <a href={url("/docs")}>Docs</a>
+      <a href={url("/bench")}>Benchmarks</a>
     </nav>
     <div class="tools">
       <Search />
