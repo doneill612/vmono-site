@@ -11,7 +11,7 @@ The benchmark lives in the [vmono repository](https://github.com/doneill612/vmon
 just bench-validate
 ```
 
-This builds vmono from your checkout, generates every task for every arm, and runs them with Harbor's two stand-in agents: one replays each task's reference solution and must pass, the other does nothing and must fail. No model is called, so it costs nothing. The first run builds the container images.
+This builds vmono from your checkout, fetches the pinned data repository, generates every task for every arm, and runs them with Harbor's two stand-in agents: one replays each task's reference solution and must pass, the other does nothing and must fail. No model is called, so it costs nothing. The first run builds the container images.
 
 ## Run it against a model
 
@@ -29,7 +29,7 @@ just bench-run smoke           # one task once in every arm: 3 trials
 Read the smoke run's cost before starting the pilot:
 
 ```sh
-just bench-run pilot           # 5 samples of every task in every arm: 120 trials
+just bench-run pilot           # 5 samples of every task in every arm: 135 trials
 ```
 
 Arguments after the job's name are passed to `harbor run`, for example `-n 6` to run more trials at once.
@@ -73,4 +73,10 @@ The report gives pass rates, each discipline key, cost and effort per arm, the c
 
 ## Add your own tasks
 
-A fixture is a set of repos, as plain files or as git repos pinned to a commit, with the text that describes them. A task is an instruction, a check and a reference solution against a fixture. `bench/README.md` in the vmono repository gives the layout of both.
+A fixture is a set of repos, as plain files or as git repos pinned to a commit, with the text that describes them. A task is an instruction against a fixture, with either its own check and reference solution, or the upstream commits whose tests check it. `bench/README.md` in the vmono repository gives the layout of both.
+
+Fixtures and tasks can live outside vmono, in a data repository like [vmono-bench-data](https://github.com/doneill612/vmono-bench-data). To work on one, build from your checkout of it instead of the pinned commit, and only the tasks you name:
+
+```sh
+just bench-validate --data ../vmono-bench-data --task import-metadata
+```

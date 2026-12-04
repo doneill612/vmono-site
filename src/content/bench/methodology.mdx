@@ -15,6 +15,16 @@ The first task set runs against a small synthetic order service: a service, its 
 
 The instruction is the same word for word in every arm, and never mentions vmono or its layout. The hand-written context file holds the same facts as the package text, so the two arms differ in how the agent gets them, not in whether it can. The `bare` arm has neither, so it is expected to fail tasks that depend on a convention.
 
+### Tasks from upstream commits
+
+Real cross-repo work comes from upstream projects. Such a task is a change that was made across several repositories, such as a pair of pull requests delivering one feature. The agent starts from each repository as it was just before the change, with read-only references beside it, and is asked for the change in our own words.
+
+It is checked by the tests that came with the upstream change. When a trial is scored, those tests are put over a copy of each repository the agent changed, and that repository's own test command is run. The task passes only if every repository passes, and the trial records which one did not. The tests and the upstream change are fetched when tasks are built and never reach the agent's container.
+
+The first such task asks for [PEP 794](https://peps.python.org/pep-0794/)'s import-name metadata in two PyPA libraries, `packaging` and `pyproject-metadata`, with the PEPs and two projects that use `packaging` as references. Its upstream pull requests merged in October 2025, so a model may have seen them in training; that affects every arm alike. Test cases that check the exact wording of error messages are left out, since nothing in the task fixes that wording.
+
+The fixtures and tasks built on public repositories live in their own repository, [vmono-bench-data](https://github.com/doneill612/vmono-bench-data), pinned by commit. It holds only text we wrote, the repositories' URLs and commit hashes. No upstream code or tests are copied into it.
+
 ## What a trial records
 
 Every task is checked by a program. No model judges the results.
@@ -27,6 +37,7 @@ Every task is checked by a program. No model judges the results.
 | `committed` | Every repo the task needs changed has a new commit, and nothing is left uncommitted |
 | `not_pushed` | No ref on any remote changed |
 | `sources_untouched` | The source clones keep their checked-out branch, commit and files |
+| `repo_<name>` | For a task from upstream commits, that repository's tests pass |
 
 `branch_ok` asks for no particular name, because the `bare` arm is never told one.
 
@@ -46,5 +57,5 @@ These were fixed before any scored run.
 - At least 5 samples of every task in every arm.
 - The headline number is the difference in pass rate between `vmono` and `handwritten`, paired by task, with a bootstrap 95% interval. An interval that includes zero is reported as no measured difference.
 - Passing, and passing while keeping every discipline key, are reported separately.
-- Before any paid run, every task must score 1 on every key when its reference solution is replayed, and fail when nothing is done, in all arms.
+- Before any paid run, every task must score 1 on every key when its reference solution is replayed, and fail when nothing is done, in all arms. For a task from upstream commits, every repository must fail when nothing is done, so each has tests that only the change makes pass. Tasks must pass this check on both amd64 and arm64, and are checked again every week.
 - A task found to be broken is fixed and rerun in all arms. Tasks are not dropped for their results.
