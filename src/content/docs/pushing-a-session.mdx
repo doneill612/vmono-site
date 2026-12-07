@@ -60,7 +60,7 @@ To run your own command after a push, such as one that opens the pull requests, 
 
 ## What the agent does
 
-The vmono skill teaches the agent that when you say the work is done, it commits in every member, previews with `vmono session review`, reports per member, and stops. It runs `vmono session push` only when you ask (in Claude Code, [`/vmono:push`](/docs/claude-code-plugin) asks for you), and Claude Code and OpenCode still ask for permission. It never pushes with `git push`, forces, rebases commits that were pushed, deletes a branch or removes a session, and it opens or merges a pull request only if you ask for that too.
+The vmono skill teaches the agent that when you say the work is done, it commits in every member, previews with `vmono session review`, reports per member, and stops. It runs `vmono session push` only when you ask (in Claude Code, [`/vmono:push`](/docs/claude-code-plugin) asks for you). OpenCode asks for permission by default, and in Claude Code your permission mode decides; see [Safety](/docs/safety#what-your-harness-enforces). It never pushes with `git push`, forces, rebases commits that were pushed, deletes a branch or removes a session, and it opens or merges a pull request only if you ask for that too.
 
 ## From OpenCode
 

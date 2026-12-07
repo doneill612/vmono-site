@@ -82,7 +82,7 @@ The plugin takes no part in the model's requests. It adds nothing to the system 
 
 ## Permissions
 
-What you do through the plugin does not pass through OpenCode's permission system: your confirmation is the check. A `vmono session push` that the agent runs in its shell still asks, as [Safety](/docs/safety#what-your-harness-enforces) describes.
+What you do through the plugin does not pass through OpenCode's permission system: your confirmation is the check. A `vmono session push` that the agent runs in its shell asks by default, as [Safety](/docs/safety#what-your-harness-enforces) describes.
 
 <Callout type="warning">
 The plugin's push and note methods belong to the OpenCode server, so anything able to call that server can use them without a permission prompt.
