@@ -18,6 +18,8 @@ launcher        = "direct"  # or "auto" / "tmux" / "herdr": where a session's ha
 tmux_switch     = true      # tmux launcher: switch to the session's tmux session; false only notifies
 herdr_focus     = true      # herdr launcher: focus the session's herdr workspace; false only notifies
 check_for_updates = true    # the TUI says when a newer vmono is released; `vmono update` works either way
+auto_update     = false     # install a newer release as the TUI starts; needs check_for_updates
+opencode_ask_push_edit = true  # OpenCode sessions ask before `vmono session push` and `vmono edit`
 
 [hooks]
 post_create = "code ."      # also pre_remove and post_push; see Setup and hooks
@@ -36,6 +38,8 @@ adapter = "agent-skills"
 Any CLI that takes its working directory as its project can be a harness. The `adapter` says what vmono generates for it: `claude-code` (settings and the plugin), `opencode` (`opencode.json` and the skill; an optional [plugin](/docs/opencode-plugin) is installed separately), `agent-skills` (the skill under `.agents/skills/`, for Codex and Pi), or none. A built-in harness listed without an adapter still running its built-in command gets its default one, so a config saved before an adapter existed picks it up.
 
 `init_args` are added when a harness is started to [initialize a package](/docs/package-init), with `{prompt}` replaced by the first prompt. Built-in harnesses have defaults; without any, vmono prints the prompt for you to paste.
+
+`opencode_ask_push_edit = false` drops the `opencode` adapter's questions before `vmono session push` and `vmono edit`, and takes effect the next time a session is opened or re-rendered. What that leaves to OpenCode is covered in [Safety](/docs/safety#what-your-harness-enforces).
 
 ## Launcher
 
@@ -56,4 +60,4 @@ Any CLI that takes its working directory as its project can be a harness. The `a
 
 ## Precedence
 
-Flags, then `VMONO_*` environment variables, then the file, then defaults. Settings have a matching variable, such as `VMONO_LAUNCHER`, `VMONO_TMUX_SWITCH` and `VMONO_HERDR_FOCUS` for the ones above, and `VMONO_NO_HOOKS=1` for `--no-hooks`. `VMONO_CONFIG_DIR` and `VMONO_STATE_DIR` relocate the config and the caches (the index and the last [update check](/docs/tui#update-notice)). `VMONO_CHECK_FOR_UPDATES=false` turns that check off, and `VMONO_DOWNLOAD_BASE` points it and [`vmono update`](/docs/install#updating) at a mirror.
+Flags, then `VMONO_*` environment variables, then the file, then defaults. Most settings have a matching variable, such as `VMONO_LAUNCHER`, `VMONO_TMUX_SWITCH` and `VMONO_HERDR_FOCUS` for the ones above, and `VMONO_NO_HOOKS=1` for `--no-hooks`. `VMONO_CONFIG_DIR` and `VMONO_STATE_DIR` relocate the config and the caches (the index and the last [update check](/docs/tui#update-notice)). `VMONO_CHECK_FOR_UPDATES=false` turns that check off, `VMONO_AUTO_UPDATE` overrides [`auto_update`](/docs/install#auto-update), and `VMONO_DOWNLOAD_BASE` points it and [`vmono update`](/docs/install#updating) at a mirror.
