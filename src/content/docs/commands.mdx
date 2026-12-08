@@ -31,7 +31,8 @@ Every read command takes `--json`. Anything that could discard work refuses unle
 | `vmono describe [pkg] --purpose T \| --context T \| --overview T` | Replace the purpose, context or overview (`--purpose-file`, `--context-file`, `--overview-file` too) |
 | `vmono role [pkg] <member> TEXT` | Set a member's role |
 | `vmono note [pkg] TEXT` | Append a note to the package, stamped with time and author |
-| `vmono open [pkg[/session]] [--harness H] [-- ARGS]` | Launch a harness at a session root, in this terminal or in a tmux session or herdr workspace of its own, as the `launcher` setting says |
+| `vmono open [pkg[/session]] [--harness H] [--continue \| --resume ID \| --pick] [-- ARGS]` | Launch a harness at a session root, in this terminal or in a tmux session or herdr workspace of its own, as the `launcher` setting says, with a new [conversation](/docs/starting-a-session#conversations), its latest one, the one named, or one picked in its own list |
+| `vmono conversations [pkg[/session]]` | List the session's harness [conversations](/docs/starting-a-session#conversations), the one seen last first |
 | `vmono open [pkg[/session]] --shell` | Open your shell at a session root instead, with the session's `VMONO_*` variables: in this terminal, or in a new tmux window or herdr tab of the session's, as the `launcher` setting says |
 | `vmono path [pkg[/session]]` | Print a session's path, or the package's when no session is meant |
 | `vmono delete <pkg> [--force] [--delete-branches]` | Tear down a package and every one of its sessions |

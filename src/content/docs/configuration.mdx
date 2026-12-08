@@ -39,6 +39,17 @@ Any CLI that takes its working directory as its project can be a harness. The `a
 
 `init_args` are added when a harness is started to [initialize a package](/docs/package-init), with `{prompt}` replaced by the first prompt. Built-in harnesses have defaults; without any, vmono prints the prompt for you to paste.
 
+Four more lists say how to choose a [conversation](/docs/starting-a-session#conversations), each added after `args`, with `{id}` replaced by the conversation's id. The built-in harnesses have defaults, filled in like `init_args`:
+
+| Key | Used for | `claude` | `opencode` | `codex` | `pi` |
+| --- | --- | --- | --- | --- | --- |
+| `new_args` | a new conversation under an id vmono assigns | `--session-id {id}` | | | |
+| `resume_args` | `--resume` | `--resume {id}` | `--session {id}` | `resume {id}` | `--session {id}` |
+| `continue_args` | `--continue` | `--continue` | `--continue` | `resume --last` | `--continue` |
+| `pick_args` | `--pick` | `--resume` | | `resume` | `--resume` |
+
+A harness without a list cannot be asked for that. `new_args` is left out when you pass arguments after `--`, or when `args` already chooses a conversation. A harness is launched with `VMONO_HARNESS` set to its name, so its hooks record conversations under it.
+
 `opencode_ask_push_edit = false` drops the `opencode` adapter's questions before `vmono session push` and `vmono edit`, and takes effect the next time a session is opened or re-rendered. What that leaves to OpenCode is covered in [Safety](/docs/safety#what-your-harness-enforces).
 
 ## Launcher
