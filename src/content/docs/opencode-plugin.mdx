@@ -80,7 +80,7 @@ The plugin does not create, update, sync or remove packages, sessions or members
 
 The plugin takes no part in the model's requests. It adds nothing to the system prompt or the conversation and defines no tools, so it has no effect on the provider's prompt caching. The agent learns how the session stands as it does without the plugin: the skill has it run `vmono status --json` and `vmono show --json`, which the session's `opencode.json` allows without asking.
 
-Recording [conversations](/docs/starting-a-session#conversations) does not need this plugin: each session carries its own, in `.opencode/plugins/vmono-conversations/`.
+Recording [conversations](/docs/starting-a-session#conversations) does not need this plugin. With [`opencode_conversations = true`](/docs/configuration) each session carries its own, in `.opencode/plugins/vmono-conversations/`; without it, sessions carry none.
 
 ## Permissions
 

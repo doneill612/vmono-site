@@ -20,6 +20,7 @@ herdr_focus     = true      # herdr launcher: focus the session's herdr workspac
 check_for_updates = true    # the TUI says when a newer vmono is released; `vmono update` works either way
 auto_update     = false     # install a newer release as the TUI starts; needs check_for_updates
 opencode_ask_push_edit = true  # OpenCode sessions ask before `vmono session push` and `vmono edit`
+opencode_conversations = false # OpenCode 2 sessions get a plugin that records conversations, so they can be listed and resumed by id
 
 [hooks]
 post_create = "code ."      # also pre_remove and post_push; see Setup and hooks
@@ -50,7 +51,7 @@ Four more lists say how to choose a [conversation](/docs/starting-a-session#conv
 
 A harness without a list cannot be asked for that. `new_args` is left out when you pass arguments after `--`, or when `args` already chooses a conversation. A harness is launched with `VMONO_HARNESS` set to its name, so its hooks record conversations under it.
 
-`opencode_ask_push_edit = false` drops the `opencode` adapter's questions before `vmono session push` and `vmono edit`, and takes effect the next time a session is opened or re-rendered. What that leaves to OpenCode is covered in [Safety](/docs/safety#what-your-harness-enforces).
+`opencode_conversations = true` writes a small plugin into each OpenCode 2 session, in `.opencode/plugins/vmono-conversations/`, which tells vmono of the [conversations](/docs/starting-a-session#conversations) OpenCode holds there. It is off by default, and turning it off removes the plugin from a session the next time it is opened or re-rendered. `opencode_ask_push_edit = false` drops the `opencode` adapter's questions before `vmono session push` and `vmono edit`, and takes effect the next time a session is opened or re-rendered. What that leaves to OpenCode is covered in [Safety](/docs/safety#what-your-harness-enforces).
 
 ## Launcher
 
